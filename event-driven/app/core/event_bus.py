@@ -1,3 +1,6 @@
+from fastapi import BackgroundTasks
+
+
 class EventBus:
     def __init__(self):
         self.subscribers = {}
@@ -8,11 +11,11 @@ class EventBus:
         self.subscribers[event_type].append(handler)
     
 
-    def publish(self, event_type, data):
+    def publish(self, event_type, data, background_tasks: BackgroundTasks):
         print(f"[EVENT BUS] Publishing: {event_type}")
         if event_type in self.subscribers:
             for handler in self.subscribers[event_type]:
-                handler(data)
+                background_tasks.add_task(handler, data)
 
 
 event_bus = EventBus()
