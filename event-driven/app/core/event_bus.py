@@ -16,7 +16,8 @@ class EventBus:
 
         await event_queue.put({
             "eventType": event_type,
-            "data": data
+            "data": data,
+            "retry":0
         })
     
         
