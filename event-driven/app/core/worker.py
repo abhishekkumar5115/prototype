@@ -1,0 +1,19 @@
+import asyncio
+from app.core.event_bus import event_bus
+from app.core.event_queue import event_queue
+
+async def worker(worker_id):
+    print(f"[WORKER {worker_id}] Started...")
+
+    while True:
+        event = await event_queue.get()
+        event_type = event["eventType"]
+        data  =  event["data"]
+
+        print(f"[WORKER {worker_id}] Processing: {event_type}")
+
+        for event_type in event_bus.subscribers:
+            for handler in event_bus.subscribers[event_type]:
+                handler(data)
+        
+        event_queue.task_done()

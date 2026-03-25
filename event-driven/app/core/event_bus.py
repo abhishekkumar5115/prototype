@@ -1,4 +1,4 @@
-from fastapi import BackgroundTasks
+from app.core.event_queue import event_queue
 
 
 class EventBus:
@@ -11,11 +11,15 @@ class EventBus:
         self.subscribers[event_type].append(handler)
     
 
-    def publish(self, event_type, data, background_tasks: BackgroundTasks):
-        print(f"[EVENT BUS] Publishing: {event_type}")
-        if event_type in self.subscribers:
-            for handler in self.subscribers[event_type]:
-                background_tasks.add_task(handler, data)
+    async def publish(self, event_type, data):
+        print(f"[EVENT BUS] Queuing: {event_type}")
+
+        await event_queue.put({
+            "eventType": event_type,
+            "data": data
+        })
+    
+        
 
 
 event_bus = EventBus()
